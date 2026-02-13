@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Lampara de Amor</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        /* Mantengo tus estilos originales para no dañar el diseño */
+        html, body {
+            height: 100vh;
+            min-height: 100vh;
+            width: 100vw;
+            box-sizing: border-box;
+            overflow-x: hidden;
+            overflow-y: hidden;
+        }
+        body {
+            min-height: 100vh;
+            height: 100vh;
+            margin: 0;
+            background: #222; 
+            transition: background 0.7s;
+        }
+        body.lamp-on {
+            background: #444; 
+        }
+        body.light-on {
+            background: linear-gradient(270deg, #fffbe6, #ffe0b2, #fffbe6, #fffde7, #fffbe6);
+            background-size: 400% 400%;
+            animation: gradientMoveBodyDesktop 8s ease infinite;
+        }
+        body.lamp-on::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            pointer-events: none;
+            background: radial-gradient(ellipse at 50% 120px, rgba(255,255,255,0) 0%, rgba(34,34,34,0.85) 70%);
+            z-index: 1;
+        }
+
+        /* Estilos de botones */
+        .center-desktop, .center-mobile {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin-top: 120px;
+            transition: margin-top 0.5s cubic-bezier(.4,2,.3,1);
+        }
+        body.lamp-on .center-desktop,
+        body.lamp-on .center-mobile {
+            margin-top: 280px;
+        }
+
+        #desktop-btn, #mobile-btn {
+            width: 120px;
+            height: 56px;
+            border: 2px solid #e52e71;
+            border-radius: 28px;
+            background: #ccc;
+            position: relative;
+            color: #fff;
+            font-size: 1.3rem;
+            font-weight: bold;
+            box-shadow: 0 4px 24px rgba(229, 46, 113, 0.18), 0 12px 0 #b85d1c;
+            cursor: pointer;
+            z-index: 100;
+        }
+
+        #desktop-btn.on, #mobile-btn.on {
+            background: #4caf50;
+            border: 2px solid #43cea2;
+            box-shadow: 0 6px 32px rgba(67, 206, 162, 0.18), 0 12px 0 #2e7d32;
+        }
+
+        /* Lámpara */
+        #lamp-container {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%) translateY(-40px);
+            width: 120px;
+            opacity: 0;
+            transition: all 1s ease;
+            z-index: 10;
+        }
+        #lamp-container.lamp-on {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        #love-message {
+            position: absolute;
+            width: 100%;
+            top: 240px;
+            text-align: center;
+            font-family: 'Segoe Script', cursive;
+            font-size: 1.8em;
+            color: #d81b60;
+            opacity: 0;
+            transition: opacity 1s;
+            padding: 0 20px;
+            box-sizing: border-box;
+        }
+
+        @keyframes gradientMoveBodyDesktop {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @media (max-width: 600px) {
+            .center-desktop { display: none; }
+            #love-message { font-size: 1.2em; top: 200px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Lámpara SVG -->
+    <div id="lamp-container">
+        <div style="width:4px; height:40px; background:#444; margin:0 auto;"></div>
+        <svg width="120" height="140" viewBox="0 0 100 120">
+            <path id="lamp-shape" d="M10,100 L90,100 L70,20 L30,20 Z" fill="#666" />
+            <circle id="lamp-bulb" cx="50" cy="100" r="10" fill="white" style="opacity:0" />
+        </svg>
+    </div>
+
+    <!-- Mensaje -->
+    <div id="love-message">Holaaa,
+
+Hoy es el Día del Amor y la Amistad. Sé que este regalo quizá no es mucho, pero te lo doy con todo mi amor y espero de verdad que te guste.
+
+Y la verdad…
+
+Sé que no soy perfecto, pero lo que siento por ti es real, sincero y nace desde lo más profundo de mi corazón.
+Gracias por darme la oportunidad de seguir creciendo, de aprender a amarte mejor y de caminar juntos en este proceso.
+
+Hoy quiero recordarte algo muy importante: te elijo.
+Te elijo con mis virtudes y mis errores, con lo que soy hoy y con todo lo que estoy trabajando para ser mañana.
+
+Por eso quiero que sepas que deseo estar a tu lado, que juntos sigamos brillando, apartando la oscuridad y disfrutando de la luz que la vida nos regala cuando estamos unidos.
+
+Feliz 14/02 ❤️</div>
+
+    <!-- Botones -->
+    <div class="center-desktop">
+        <button id="desktop-btn"><span>OFF</span></button>
+    </div>
+    <div class="center-mobile">
+        <button id="mobile-btn"><span>OFF</span></button>
+    </div>
+
+<audio id="lamp-audio" src="Music/Camilo - Medialuna (Versión Original).mp3" preload="auto" loop></audio>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const audio = document.getElementById('lamp-audio');
+            const desktopBtn = document.getElementById('desktop-btn');
+            const mobileBtn = document.getElementById('mobile-btn');
+            const lampContainer = document.getElementById('lamp-container');
+            const loveMessage = document.getElementById('love-message');
+            const bulb = document.getElementById('lamp-bulb');
+
+            let isPlaylistReady = false;
+
+            function toggleLamp() {
+                const isOn = document.body.classList.toggle('lamp-on');
+                document.body.classList.toggle('light-on', isOn);
+                lampContainer.classList.toggle('lamp-on', isOn);
+                
+                if (isOn) {
+                    // Cambiar textos de botones
+                    desktopBtn.classList.add('on');
+                    mobileBtn.classList.add('on');
+                    desktopBtn.querySelector('span').textContent = 'ON';
+                    mobileBtn.querySelector('span').textContent = 'ON';
+                    bulb.style.opacity = "1";
+
+                    // --- FUNCIÓN DE MÚSICA ---
+                    // Intentamos reproducir la música
+                    audio.play().catch(error => {
+                        console.log("El navegador bloqueó el auto-play, pero se activará al hacer click.");
+                    });
+
+                    // Mostrar mensaje con efecto
+                    loveMessage.style.opacity = "1";
+                    
+                } else {
+                    // Apagar todo
+                    desktopBtn.classList.remove('on');
+                    mobileBtn.classList.remove('on');
+                    desktopBtn.querySelector('span').textContent = 'OFF';
+                    mobileBtn.querySelector('span').textContent = 'OFF';
+                    bulb.style.opacity = "0";
+
+                    // Pausar música y reiniciarla
+                    audio.pause();
+                    audio.currentTime = 0;
+
+                    loveMessage.style.opacity = "0";
+                }
+            }
+
+            // Eventos para Desktop y Mobile
+            desktopBtn.addEventListener('click', toggleLamp);
+            mobileBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                toggleLamp();
+            });
+        });
+    </script>
+</body>
+</html>
